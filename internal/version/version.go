@@ -20,6 +20,7 @@ func UserAgent() string {
 }
 
 // Milestones:
+// 0.13.0 - Nancy Grace Roman Space Telescope support and spotlight, corrected Horizons spacecraft IDs
 // 0.12.0 - Star catalog JSON endpoint, full naked-eye sky imported from the Bright Star Catalogue
 // 0.11.1 - Restore static linking of the linux release binary
 // 0.11.0 - Relicense to Apache-2.0, third-party attribution notices
