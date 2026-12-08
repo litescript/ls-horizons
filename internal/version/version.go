@@ -5,7 +5,7 @@
 package version
 
 // Version is the current application version.
-const Version = "0.12.0"
+const Version = "0.13.0"
 
 // ProjectURL is the canonical home of this project, included in the User-Agent
 // so upstream data providers can identify and contact the operator of a client.
