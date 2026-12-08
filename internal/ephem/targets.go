@@ -25,7 +25,7 @@ func FastOrbiterStepMinutes(naifID TargetID) int {
 	case NAIFMRO, NAIFMarsOdyssey, NAIFMAVEN, NAIFMarsExpress, NAIFExoMarsTGO, NAIFHopeMars:
 		return 1
 	// Earth orbiters (~90min orbital period)
-	case NAIFHubble, NAIFChandra, NAIFTESS, NAIFSWOT, NAIFIXPE, NAIFNUSTAR, NAIFFermi:
+	case NAIFHubble, NAIFChandra, NAIFTESS, NAIFIXPE, NAIFNUSTAR, NAIFFermi:
 		return 1
 	default:
 		return 5
@@ -33,7 +33,12 @@ func FastOrbiterStepMinutes(naifID TargetID) int {
 }
 
 // Common NAIF SPICE IDs for DSN-tracked spacecraft.
-// Sourced from https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/naif_ids.html
+// See https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/naif_ids.html
+//
+// These are sent to Horizons as COMMAND, so Horizons' own ID wins where it
+// differs from NAIF's (e.g. Gaia, NuSTAR, XMM-Newton). IDs get reassigned as
+// missions launch: verify with ssd.jpl.nasa.gov/api/horizons_lookup.api?sstr=<id>
+// that each one still resolves to the named spacecraft.
 const (
 	NAIFVoyager1         TargetID = -31
 	NAIFVoyager2         TargetID = -32
@@ -57,29 +62,26 @@ const (
 	NAIFSTEREO_B         TargetID = -235
 	NAIFSOHO             TargetID = -21
 	NAIFWIND             TargetID = -8
-	NAIFDSCOVER          TargetID = -146
-	NAIFGAIA             TargetID = -123
+	NAIFDSCOVER          TargetID = -78
+	NAIFGAIA             TargetID = -139479
 	NAIFMarsExpress      TargetID = -41
 	NAIFExoMarsTGO       TargetID = -143
 	NAIFTESS             TargetID = -95
-	NAIFSWOT             TargetID = -152
 	NAIFChandrayaan3     TargetID = -158
 	NAIFKoreaLunar       TargetID = -155
-	NAIFSLIM             TargetID = -157
-	NAIFCapstone         TargetID = -186
-	NAIFHopeMars         TargetID = -211
+	NAIFSLIM             TargetID = -240
+	NAIFCapstone         TargetID = -1176
+	NAIFHopeMars         TargetID = -62
 	NAIFIXPE             TargetID = -196
 	NAIFChandra          TargetID = -151
 	NAIFHubble           TargetID = -48
 	NAIFACE              TargetID = -92
-	NAIFMMS              TargetID = -135
+	NAIFMMS              TargetID = -140482 // MMS-1
 	NAIFGeotail          TargetID = -148
-	NAIFIBEX             TargetID = -169
 	NAIFSpitzer          TargetID = -79
-	NAIFNUSTAR           TargetID = -166
-	NAIFSuzaku           TargetID = -150
-	NAIFXMM              TargetID = -125
-	NAIFINTEGRAL         TargetID = -130
+	NAIFNUSTAR           TargetID = -138358
+	NAIFXMM              TargetID = -125989
+	NAIFINTEGRAL         TargetID = -198
 	NAIFFermi            TargetID = -160
 )
 
@@ -136,17 +138,14 @@ var Targets = []TargetInfo{
 
 	// Earth Orbit / X-ray / Gamma-ray Observatories
 	{Code: "TESS", Name: "TESS", NAIFID: NAIFTESS},
-	{Code: "SWOT", Name: "SWOT", NAIFID: NAIFSWOT},
 	{Code: "IXPE", Name: "IXPE", NAIFID: NAIFIXPE},
 	{Code: "CHDR", Name: "Chandra", NAIFID: NAIFChandra, Aliases: []string{"CXO", "CHANDRA"}},
 	{Code: "HST", Name: "Hubble", NAIFID: NAIFHubble, Aliases: []string{"HUBBLE"}},
 	{Code: "ACE", Name: "ACE", NAIFID: NAIFACE},
 	{Code: "MMS", Name: "MMS", NAIFID: NAIFMMS},
 	{Code: "GTAIL", Name: "Geotail", NAIFID: NAIFGeotail, Aliases: []string{"GEOTAIL"}},
-	{Code: "IBEX", Name: "IBEX", NAIFID: NAIFIBEX},
 	{Code: "SPTZ", Name: "Spitzer", NAIFID: NAIFSpitzer, Aliases: []string{"SPITZER"}},
 	{Code: "NUSTAR", Name: "NuSTAR", NAIFID: NAIFNUSTAR},
-	{Code: "SUZAKU", Name: "Suzaku", NAIFID: NAIFSuzaku},
 	{Code: "XMM", Name: "XMM-Newton", NAIFID: NAIFXMM, Aliases: []string{"XMM-NEWTON"}},
 	{Code: "INTEG", Name: "INTEGRAL", NAIFID: NAIFINTEGRAL, Aliases: []string{"INTEGRAL"}},
 	{Code: "FERMI", Name: "Fermi", NAIFID: NAIFFermi, Aliases: []string{"GLAST"}},
