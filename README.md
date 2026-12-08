@@ -16,7 +16,7 @@ A terminal UI for visualizing NASA's Deep Space Network in real-time.
 - **Local planetary ephemeris** — Planet positions propagated in-process from Keplerian orbital elements, accurate to a few arcminutes with no network dependency
 - **JPL Horizons integration** — Trajectory path arcs and geocentric RA/Dec for pass planning
 - **Signal propagation visualizer** — Animated light-time display showing one-way/round-trip delay with pulse animation
-- **Mission Spotlight** — Curated mission profiles with live phase tracking, MET countdown, crew info, and timeline rail (Voyager 1)
+- **Mission Spotlight** — Curated mission profiles with live phase tracking, MET countdown, crew info, and timeline rail (Voyager 1, Roman Space Telescope)
 - **Four view modes**:
   - **Dashboard** — Complex status and active spacecraft table with multi-antenna tracking and mission spotlight badges
   - **Mission Detail** — Per-spacecraft deep dive with pass schedules, link details, propagation delay, and mission spotlight panel
@@ -58,7 +58,7 @@ Solar system visualization showing planets at real positions and active spacecra
 ### Requirements
 
 - **Terminal with truecolor support** — The UI uses 24-bit color for gradients and styling. Most modern terminals work fine (iTerm2, Alacritty, Kitty, Windows Terminal, GNOME Terminal, etc.). Basic terminals like older xterm or screen may have limited color support.
-- **Go 1.21+** — For building from source
+- **Go 1.25+** — For building from source
 
 ### From source
 
@@ -359,7 +359,7 @@ Spacecraft trajectory data from NASA/JPL's Horizons system:
 https://ssd.jpl.nasa.gov/api/horizons.api
 ```
 
-Used for computing accurate sky positions, trajectory path arcs, and range/light-time estimates when DSN data is unavailable. Supports 45+ spacecraft with NAIF SPICE ID mappings including Voyager 1/2, JWST, Mars rovers, Juno, New Horizons, and more.
+Used for computing accurate sky positions, trajectory path arcs, and range/light-time estimates when DSN data is unavailable. Supports 40+ spacecraft with NAIF SPICE ID mappings including Voyager 1/2, JWST, Roman, Mars rovers, Juno, New Horizons, and more.
 
 Horizons is **not** used for planet positions — those are propagated locally (see below).
 
@@ -473,7 +473,7 @@ internal/
 │   └── state.go        Thread-safe state with pass plan and elevation trace caching
 ├── missions/           Mission spotlight layer
 │   ├── models.go       MissionProfile, SpotlightState, DataProvenance
-│   ├── catalog.go      Curated profiles (Voyager 1)
+│   ├── catalog.go      Curated profiles (Voyager 1, Roman)
 │   ├── aliases.go      Spacecraft name/code resolution
 │   ├── runtime.go      Live phase/MET/countdown computation
 │   └── viewmodel.go    Display formatting helpers
