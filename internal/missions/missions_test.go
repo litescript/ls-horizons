@@ -4,6 +4,7 @@
 package missions
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -20,6 +21,10 @@ func TestResolveProfile(t *testing.T) {
 		{"  VGR1  ", "voyager-1"},
 		{"VOYAGER 1", "voyager-1"},
 		{"VOYAGER1", "voyager-1"},
+		{"RST", "roman"},
+		{"rst", "roman"},
+		{"ROMAN", "roman"},
+		{"RSTS", ""}, // DSN's Resource System Time Sharing, not Roman
 		{"JWST", ""},
 		{"VOYAGER", ""}, // bare "VOYAGER" excluded: ambiguous with Voyager 2
 		{"", ""},
@@ -329,5 +334,91 @@ func TestNoAliasCrossTalk(t *testing.T) {
 	p = ResolveProfile("VOYAGER")
 	if p != nil {
 		t.Errorf("bare VOYAGER should not match, got %q", p.ID)
+	}
+}
+
+func TestCatalogProfilesWellFormed(t *testing.T) {
+	seen := map[string]string{}
+	for _, p := range Catalog() {
+		t.Run(p.ID, func(t *testing.T) {
+			if len(p.Events) == 0 || !p.Events[0].Time.Equal(p.StartTime) {
+				t.Errorf("first event must be at StartTime (MET counts from it)")
+			}
+			for i := 1; i < len(p.Events); i++ {
+				if !p.Events[i].Time.After(p.Events[i-1].Time) {
+					t.Errorf("event %q is not after %q", p.Events[i].Key, p.Events[i-1].Key)
+				}
+			}
+			if !p.EndTime.After(p.Events[len(p.Events)-1].Time) {
+				t.Errorf("EndTime %v is not after the last event", p.EndTime)
+			}
+			// Phases must tile [StartTime, EndTime] with no gaps or overlaps,
+			// or the spotlight falls back to a misleading "Mission Complete".
+			if len(p.Phases) == 0 {
+				t.Fatal("no phases")
+			}
+			if !p.Phases[0].Start.Equal(p.StartTime) {
+				t.Errorf("first phase starts %v, want StartTime %v", p.Phases[0].Start, p.StartTime)
+			}
+			for i := 1; i < len(p.Phases); i++ {
+				if !p.Phases[i].Start.Equal(p.Phases[i-1].End) {
+					t.Errorf("phase %q does not start where %q ends", p.Phases[i].Name, p.Phases[i-1].Name)
+				}
+			}
+			if last := p.Phases[len(p.Phases)-1]; !last.End.Equal(p.EndTime) {
+				t.Errorf("last phase ends %v, want EndTime %v", last.End, p.EndTime)
+			}
+			for _, a := range p.Aliases {
+				if other, dup := seen[strings.ToUpper(a)]; dup {
+					t.Errorf("alias %q also belongs to %s", a, other)
+				}
+				seen[strings.ToUpper(a)] = p.ID
+			}
+		})
+	}
+}
+
+func TestRomanSpotlight(t *testing.T) {
+	sc := &dsn.Spacecraft{ID: 211, Name: "RST"}
+
+	tests := []struct {
+		name      string
+		now       time.Time
+		phase     string
+		nextEvent string // "" for none
+		preLaunch bool
+	}{
+		{"before launch", time.Date(2026, 8, 1, 0, 0, 0, 0, time.UTC), "Pre-Launch", "LAUNCH", true},
+		{"cruise to L2", time.Date(2026, 10, 15, 0, 0, 0, 0, time.UTC), "Commissioning", "LIGHT", false},
+		{"after first light", time.Date(2026, 12, 8, 0, 0, 0, 0, time.UTC), "Commissioning", "SCIENCE", false},
+		{"science", time.Date(2028, 6, 1, 0, 0, 0, 0, time.UTC), "Science Operations", "", false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			st := BuildSpotlightState(tt.now, sc)
+			if st == nil {
+				t.Fatal("expected non-nil state for RST")
+			}
+			if st.Profile.ID != "roman" {
+				t.Fatalf("profile = %q, want roman", st.Profile.ID)
+			}
+			if st.CurrentPhase != tt.phase {
+				t.Errorf("phase = %q, want %q", st.CurrentPhase, tt.phase)
+			}
+			if st.IsPreLaunch != tt.preLaunch {
+				t.Errorf("IsPreLaunch = %v, want %v", st.IsPreLaunch, tt.preLaunch)
+			}
+			if st.IsComplete {
+				t.Error("should not be complete")
+			}
+			gotNext := ""
+			if st.NextEvent != nil {
+				gotNext = st.NextEvent.Key
+			}
+			if gotNext != tt.nextEvent {
+				t.Errorf("next event = %q, want %q", gotNext, tt.nextEvent)
+			}
+		})
 	}
 }
