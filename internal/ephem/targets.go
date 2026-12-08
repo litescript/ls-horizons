@@ -53,6 +53,7 @@ const (
 	NAIFEuropaClipper    TargetID = -159
 	NAIFPerseverance     TargetID = -168
 	NAIFJWST             TargetID = -170
+	NAIFRoman            TargetID = -211
 	NAIFMAVEN            TargetID = -202
 	NAIFPsyche           TargetID = -255
 	NAIFSolarOrbiter     TargetID = -144
@@ -134,6 +135,7 @@ var Targets = []TargetInfo{
 
 	// L2/Deep Space
 	{Code: "JWST", Name: "James Webb Space Telescope", NAIFID: NAIFJWST},
+	{Code: "RST", Name: "Nancy Grace Roman Space Telescope", NAIFID: NAIFRoman},
 	{Code: "GAIA", Name: "Gaia", NAIFID: NAIFGAIA},
 
 	// Earth Orbit / X-ray / Gamma-ray Observatories
@@ -209,6 +211,8 @@ var TargetsByName = func() map[string]TargetInfo {
 	addVariation("JWST", "JWST")         // James Webb
 	addVariation("WEBB", "JWST")         // James Webb
 	addVariation("JAMES WEBB", "JWST")   // James Webb
+	addVariation("ROMAN", "RST")         // Nancy Grace Roman
+	addVariation("ROMAN SPACE TELESCOPE", "RST")
 	addVariation("CURIOSITY", "MSL")     // Curiosity Rover
 	addVariation("PERSEVERANCE", "M20")  // Perseverance Rover
 	addVariation("KPLO", "KPLO")         // Korea Lunar

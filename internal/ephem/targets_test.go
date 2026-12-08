@@ -17,6 +17,7 @@ func TestGetNAIFID_KnownSpacecraft(t *testing.T) {
 		{"MAVEN", NAIFMAVEN},
 		{"MVN", NAIFMAVEN}, // alias
 		{"JWST", NAIFJWST},
+		{"RST", NAIFRoman},
 		{"MRO", NAIFMRO},
 		{"MSL", NAIFCuriosity},
 		{"M20", NAIFPerseverance},
