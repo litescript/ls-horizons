@@ -3,7 +3,10 @@
 
 package missions
 
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
 var catalog []*MissionProfile
 
@@ -19,6 +22,8 @@ func Catalog() []*MissionProfile {
 func voyager1() *MissionProfile {
 	// Voyager 1: launched Sept 5, 1977 — now in interstellar space
 	launch := time.Date(1977, 9, 5, 12, 56, 0, 0, time.UTC)
+	// Computed so the hero text cannot go stale on the next anniversary
+	years := int(time.Since(launch).Hours() / (24 * 365.25))
 
 	events := []MissionEvent{
 		{Name: "Launch", Time: launch, Key: "LAUNCH"},
@@ -41,7 +46,7 @@ func voyager1() *MissionProfile {
 		ID:          "voyager-1",
 		DisplayName: "VOYAGER 1",
 		Subtitle:    "Interstellar Probe \u00b7 The Farthest Human-Made Object",
-		HeroText:    "First spacecraft to reach interstellar space \u2014 still returning data after 48 years",
+		HeroText:    fmt.Sprintf("First spacecraft to reach interstellar space \u2014 still returning data after %d years", years),
 		Aliases:     []string{"VGR1", "VOYAGER 1", "VOYAGER1"},
 		Crewed:      false,
 		PrimaryBody: "Interstellar",
