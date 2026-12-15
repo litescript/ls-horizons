@@ -269,7 +269,7 @@ client that wants a lighter payload can simply stop reading early.
 {
   "schema": "ls-horizons/stars",
   "schema_version": "1.0",
-  "generator": "ls-horizons/0.12.0",
+  "generator": "ls-horizons/0.13.0",
   "epoch": "J2000",
   "frames": {
     "equatorial": "equatorial-J2000",
@@ -468,7 +468,7 @@ internal/
 │   ├── horizons.go     JPL Horizons API client (ephemeris + RA/Dec)
 │   ├── fairuse.go      Process-wide Horizons request gate and backoff
 │   ├── dsn_provider.go DSN-derived fallback
-│   └── targets.go      NAIF SPICE ID mappings (45+ spacecraft)
+│   └── targets.go      NAIF SPICE ID mappings (40+ spacecraft)
 ├── state/
 │   └── state.go        Thread-safe state with pass plan and elevation trace caching
 ├── missions/           Mission spotlight layer
