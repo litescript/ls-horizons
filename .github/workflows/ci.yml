@@ -18,12 +18,13 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
-          go-version: '1.21'
+          # Latest stable, matching the toolchain release binaries are built with
+          go-version: stable
           cache: true
 
       - name: Download dependencies
@@ -44,12 +45,13 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
-          go-version: '1.21'
+          # Latest stable, matching the toolchain release binaries are built with
+          go-version: stable
           cache: true
 
       - name: Check formatting

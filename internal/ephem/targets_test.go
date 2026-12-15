@@ -17,6 +17,7 @@ func TestGetNAIFID_KnownSpacecraft(t *testing.T) {
 		{"MAVEN", NAIFMAVEN},
 		{"MVN", NAIFMAVEN}, // alias
 		{"JWST", NAIFJWST},
+		{"RST", NAIFRoman},
 		{"MRO", NAIFMRO},
 		{"MSL", NAIFCuriosity},
 		{"M20", NAIFPerseverance},
@@ -46,10 +47,17 @@ func TestGetNAIFID_Unknown(t *testing.T) {
 }
 
 func TestTargetsByNAIF_Coverage(t *testing.T) {
-	// Ensure all targets in the list are in the NAIF lookup
+	// Ensure all targets in the list are in the NAIF lookup, and that the
+	// lookup returns the same target: two targets sharing an ID would otherwise
+	// pass, with the later one silently shadowing the earlier.
 	for _, target := range Targets {
-		if _, ok := TargetsByNAIF[target.NAIFID]; !ok {
+		got, ok := TargetsByNAIF[target.NAIFID]
+		if !ok {
 			t.Errorf("Target %s (NAIF %d) missing from TargetsByNAIF", target.Code, target.NAIFID)
+			continue
+		}
+		if got.Code != target.Code {
+			t.Errorf("NAIF %d is shared by %s and %s", target.NAIFID, got.Code, target.Code)
 		}
 	}
 }

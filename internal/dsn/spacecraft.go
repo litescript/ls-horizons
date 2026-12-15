@@ -17,6 +17,7 @@ type SpacecraftInfo struct {
 var SpacecraftCatalog = map[string]SpacecraftInfo{
 	// Active Deep Space Missions
 	"JWST":  {Name: "James Webb Space Telescope", Agency: "NASA/ESA/CSA", Target: "L2 Orbit", Launch: "2021"},
+	"RST":   {Name: "Nancy Grace Roman Space Telescope", Agency: "NASA", Target: "L2 Orbit", Launch: "2026"},
 	"VGR1":  {Name: "Voyager 1", Agency: "NASA", Target: "Interstellar", Launch: "1977"},
 	"VGR2":  {Name: "Voyager 2", Agency: "NASA", Target: "Interstellar", Launch: "1977"},
 	"MRO":   {Name: "Mars Reconnaissance Orbiter", Agency: "NASA", Target: "Mars", Launch: "2005"},

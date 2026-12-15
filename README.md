@@ -16,7 +16,7 @@ A terminal UI for visualizing NASA's Deep Space Network in real-time.
 - **Local planetary ephemeris** — Planet positions propagated in-process from Keplerian orbital elements, accurate to a few arcminutes with no network dependency
 - **JPL Horizons integration** — Trajectory path arcs and geocentric RA/Dec for pass planning
 - **Signal propagation visualizer** — Animated light-time display showing one-way/round-trip delay with pulse animation
-- **Mission Spotlight** — Curated mission profiles with live phase tracking, MET countdown, crew info, and timeline rail (Voyager 1)
+- **Mission Spotlight** — Curated mission profiles with live phase tracking, MET countdown, crew info, and timeline rail (Voyager 1, Roman Space Telescope)
 - **Four view modes**:
   - **Dashboard** — Complex status and active spacecraft table with multi-antenna tracking and mission spotlight badges
   - **Mission Detail** — Per-spacecraft deep dive with pass schedules, link details, propagation delay, and mission spotlight panel
@@ -58,7 +58,7 @@ Solar system visualization showing planets at real positions and active spacecra
 ### Requirements
 
 - **Terminal with truecolor support** — The UI uses 24-bit color for gradients and styling. Most modern terminals work fine (iTerm2, Alacritty, Kitty, Windows Terminal, GNOME Terminal, etc.). Basic terminals like older xterm or screen may have limited color support.
-- **Go 1.21+** — For building from source
+- **Go 1.25+** — For building from source
 
 ### From source
 
@@ -269,7 +269,7 @@ client that wants a lighter payload can simply stop reading early.
 {
   "schema": "ls-horizons/stars",
   "schema_version": "1.0",
-  "generator": "ls-horizons/0.12.0",
+  "generator": "ls-horizons/0.13.0",
   "epoch": "J2000",
   "frames": {
     "equatorial": "equatorial-J2000",
@@ -359,7 +359,7 @@ Spacecraft trajectory data from NASA/JPL's Horizons system:
 https://ssd.jpl.nasa.gov/api/horizons.api
 ```
 
-Used for computing accurate sky positions, trajectory path arcs, and range/light-time estimates when DSN data is unavailable. Supports 45+ spacecraft with NAIF SPICE ID mappings including Voyager 1/2, JWST, Mars rovers, Juno, New Horizons, and more.
+Used for computing accurate sky positions, trajectory path arcs, and range/light-time estimates when DSN data is unavailable. Supports 40+ spacecraft with NAIF SPICE ID mappings including Voyager 1/2, JWST, Roman, Mars rovers, Juno, New Horizons, and more.
 
 Horizons is **not** used for planet positions — those are propagated locally (see below).
 
@@ -468,12 +468,12 @@ internal/
 │   ├── horizons.go     JPL Horizons API client (ephemeris + RA/Dec)
 │   ├── fairuse.go      Process-wide Horizons request gate and backoff
 │   ├── dsn_provider.go DSN-derived fallback
-│   └── targets.go      NAIF SPICE ID mappings (45+ spacecraft)
+│   └── targets.go      NAIF SPICE ID mappings (40+ spacecraft)
 ├── state/
 │   └── state.go        Thread-safe state with pass plan and elevation trace caching
 ├── missions/           Mission spotlight layer
 │   ├── models.go       MissionProfile, SpotlightState, DataProvenance
-│   ├── catalog.go      Curated profiles (Voyager 1)
+│   ├── catalog.go      Curated profiles (Voyager 1, Roman)
 │   ├── aliases.go      Spacecraft name/code resolution
 │   ├── runtime.go      Live phase/MET/countdown computation
 │   └── viewmodel.go    Display formatting helpers
@@ -495,6 +495,7 @@ A play on the Unix `ls` command — this tool lets you "list" what's happening a
 
 ## Changelog
 
+- **0.13.0** — Added the Nancy Grace Roman Space Telescope, launched August 30, 2026: it is named in the dashboard and data exports, gets Horizons-backed sky position and range, and has a Mission Spotlight profile following it from commissioning at L2 to the start of science operations. Corrected the Horizons IDs of several spacecraft that pointed at the wrong object, most visibly Hope (EMM), whose trajectory had been Roman's since Roman launched, and XMM-Newton, whose had been Artemis I's upper stage. Voyager 1's spotlight no longer undercounts its years in flight. Release binaries are built with Go 1.27.4, picking up standard-library security fixes to TLS certificate validation and HTTP made since 0.12.0, and two dependencies are updated past published advisories
 - **0.12.0** — New `stars.json` data endpoint publishing the naked-eye sky as a static payload for 3D clients: 8,404 stars to magnitude 6.5, each with J2000 RA/Dec, precomputed unit vectors in the equatorial and ecliptic frames, B−V colour index, and spectral type. The built-in star catalog is now imported from the Yale Bright Star Catalogue rather than maintained by hand, correcting duplicated and mispositioned entries the old table carried, and the sky views draw from the same source. Added `--stars-path` for a one-shot export; `--serve-dir` now publishes `stars.json` alongside the other two, written once at startup and adding no upstream traffic
 - **0.11.1** — Fixed the Linux release binary, which was dynamically linked against a recent glibc and would not start on distributions shipping anything older than glibc 2.34 (Debian 11, Ubuntu 20.04, and similar). It is statically linked again, as documented. Only the Linux download was affected
 - **0.11.0** — Relicensed from MIT to Apache-2.0 (adds an explicit patent grant and a `NOTICE` attribution mechanism; earlier releases remain MIT). Added `THIRD-PARTY-NOTICES` reproducing the license texts of every dependency statically linked into the release binaries, and release archives now ship `LICENSE` and `NOTICE` alongside the binary

@@ -3,12 +3,15 @@
 
 package missions
 
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
 var catalog []*MissionProfile
 
 func init() {
-	catalog = append(catalog, voyager1())
+	catalog = append(catalog, voyager1(), roman())
 }
 
 // Catalog returns all registered mission profiles.
@@ -19,6 +22,8 @@ func Catalog() []*MissionProfile {
 func voyager1() *MissionProfile {
 	// Voyager 1: launched Sept 5, 1977 — now in interstellar space
 	launch := time.Date(1977, 9, 5, 12, 56, 0, 0, time.UTC)
+	// Computed so the hero text cannot go stale on the next anniversary
+	years := int(time.Since(launch).Hours() / (24 * 365.25))
 
 	events := []MissionEvent{
 		{Name: "Launch", Time: launch, Key: "LAUNCH"},
@@ -41,7 +46,7 @@ func voyager1() *MissionProfile {
 		ID:          "voyager-1",
 		DisplayName: "VOYAGER 1",
 		Subtitle:    "Interstellar Probe \u00b7 The Farthest Human-Made Object",
-		HeroText:    "First spacecraft to reach interstellar space \u2014 still returning data after 48 years",
+		HeroText:    fmt.Sprintf("First spacecraft to reach interstellar space \u2014 still returning data after %d years", years),
 		Aliases:     []string{"VGR1", "VOYAGER 1", "VOYAGER1"},
 		Crewed:      false,
 		PrimaryBody: "Interstellar",
@@ -52,6 +57,47 @@ func voyager1() *MissionProfile {
 		},
 		StartTime: launch,
 		EndTime:   time.Date(2040, 1, 1, 0, 0, 0, 0, time.UTC),
+		Events:    events,
+		Phases:    phases,
+	}
+}
+
+func roman() *MissionProfile {
+	// Nancy Grace Roman Space Telescope: launched Aug 30, 2026 at 7:26 a.m. EDT
+	// on a Falcon Heavy from LC-39A, bound for Sun-Earth L2
+	launch := time.Date(2026, 8, 30, 11, 26, 0, 0, time.UTC)
+	// NASA: "full science operations expected to begin by Friday, Jan. 1, 2027"
+	science := time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)
+	// Five-year primary mission against a ten-year goal. End at the goal rather
+	// than declaring the mission over while it is still observing.
+	end := time.Date(2037, 1, 1, 0, 0, 0, 0, time.UTC)
+
+	events := []MissionEvent{
+		{Name: "Launch", Time: launch, Key: "LAUNCH"},
+		{Name: "First Light", Time: time.Date(2026, 12, 7, 20, 30, 0, 0, time.UTC), Key: "LIGHT"},
+		{Name: "Science Operations", Time: science, Key: "SCIENCE"},
+	}
+
+	phases := []MissionPhase{
+		{Name: "Commissioning", Start: launch, End: science},
+		{Name: "Science Operations", Start: science, End: end},
+	}
+
+	return &MissionProfile{
+		ID:          "roman",
+		DisplayName: "ROMAN",
+		Subtitle:    "Infrared Survey Observatory · Dark Energy & Exoplanets",
+		HeroText:    "300-megapixel Wide Field Instrument — every frame covers more sky than the full Moon",
+		Aliases:     []string{"RST", "ROMAN", "ROMAN SPACE TELESCOPE"},
+		Crewed:      false,
+		PrimaryBody: "Sun-Earth L2",
+		Accent: MissionAccent{
+			Primary:   "#8c7ae6", // Violet
+			Secondary: "#e8846b", // Infrared coral
+			Dim:       "#5b4f99", // Muted violet
+		},
+		StartTime: launch,
+		EndTime:   end,
 		Events:    events,
 		Phases:    phases,
 	}
